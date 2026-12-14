@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ذاكر | Zaker</title>
+<meta name="description" content="Smart study schedule generator for students">
+<style>
+  :root{
+    --bg:#f4faf6; --card:#ffffff; --text:#1d2b24; --muted:#5b6b63;
+    --primary:#2e8b57; --primary-dark:#236c43; --accent:#f2b84b;
+    --border:#dbe8df; --danger:#c0392b; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  .container{max-width:1000px;margin:0 auto;padding:0 16px}
+  header{background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;flex-wrap:wrap}
+  .logo{font-size:1.6rem;font-weight:800;color:var(--primary)}
+  .nav-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .nav-right a{color:var(--muted);font-weight:600}
+  .nav-right a:hover{color:var(--primary)}
+  select{padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:.95rem;font-family:inherit}
+  .hero{text-align:center;padding:56px 0 40px}
+  .hero h1{font-size:clamp(1.7rem,5vw,2.8rem);line-height:1.3;margin-bottom:14px}
+  .hero p{color:var(--muted);font-size:1.1rem;max-width:620px;margin:0 auto 24px}
+  .btn{display:inline-block;background:var(--primary);color:#fff;border:none;padding:12px 26px;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+  .btn:hover{background:var(--primary-dark)}
+  .btn.secondary{background:#fff;color:var(--primary);border:2px solid var(--primary)}
+  .btn.secondary:hover{background:var(--bg)}
+  .btn.small{padding:7px 14px;font-size:.9rem}
+  .btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger);padding:4px 10px;font-size:.85rem}
+  section{padding:36px 0}
+  h2{font-size:1.6rem;margin-bottom:18px;text-align:center}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+  .grid{display:grid;gap:14px}
+  .form-grid{grid-template-columns:2fr 1.3fr 1fr auto;align-items:end}
+  label{display:block;font-size:.9rem;font-weight:600;margin-bottom:5px;color:var(--muted)}
+  input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:1rem;font-family:inherit;background:#fff}
+  input:focus,select:focus{outline:2px solid var(--primary);border-color:transparent}
+  .subject-list{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+  .subject-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 14px;flex-wrap:wrap}
+  .badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.8rem;font-weight:700;color:#fff}
+  .d1{background:#4caf79}.d2{background:#e0a21b}.d3{background:#d9534f}
+  .muted{color:var(--muted)}
+  .row{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:18px}
+  .row>div{flex:1;min-width:160px}
+  .notice{background:#fff7e0;border:1px solid #f0dca0;color:#7a5b00;padding:10px 14px;border-radius:10px;margin-top:14px;font-size:.92rem}
+  .day{margin-bottom:12px}
+  .day h3{font-size:1.05rem;margin-bottom:8px}
+  .day.exam-day{border-color:var(--danger)}
+  .chip{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:8px;background:var(--bg);margin-top:6px;gap:10px}
+  .chip.exam{background:#fdecea;color:var(--danger);font-weight:700}
+  .actions{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+  .pricing{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .plan h3{font-size:1.3rem;margin-bottom:4px}
+  .price{font-size:2.2rem;font-weight:800;margin:10px 0}
+  .price small{font-size:.95rem;color:var(--muted);font-weight:600}
+  .plan ul{list-style:none;margin:14px 0 20px}
+  .plan li{padding:5px 0}
+  .plan li::before{content:"✓";color:var(--primary);font-weight:800;margin-inline-end:8px}
+  .plan.pro{border:2px solid var(--primary);position:relative}
+  .toggle{display:flex;justify-content:center;gap:8px;margin-bottom:20px}
+  .toggle button{padding:8px 18px;border-radius:20px;border:1px solid var(--border);background:#fff;cursor:pointer;font-family:inherit;font-weight:700;color:var(--muted)}
+  .toggle button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .save{background:var(--accent);color:#3d2e00;padding:2px 8px;border-radius:12px;font-size:.78rem;font-weight:800;margin-inline-start:6px}
+  footer{text-align:center;color:var(--muted);padding:30px 0 40px;font-size:.9rem}
+  .hidden{display:none}
+  @media (max-width:760px){.form-grid{grid-template-columns:1fr}}
+  @media print{
+    header,.hero,#app form,#pricing,footer,.actions,.subject-list,.row,.notice{display:none!important}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="#" class="logo">ذاكر</a>
+    <div class="nav-right">
+      <a href="#app" data-i18n="nav_app"></a>
+      <a href="#pricing" data-i18n="nav_pricing"></a>
+      <select id="langSelect" aria-label="Language">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="tr">Türkçe</option>
+        <option value="fr">Français</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <div class="hero">
+    <h1 data-i18n="hero_title"></h1>
+    <p data-i18n="hero_sub"></p>
+    <a href="#app" class="btn" data-i18n="hero_cta"></a>
+  </div>
+
+  <section id="app">
+    <h2 data-i18n="app_title"></h2>
+    <div class="card">
+      <form id="subjectForm" class="grid form-grid">
+        <div>
+          <label for="sName" data-i18n="subj_name"></label>
+          <input id="sName" type="text" maxlength="40" required>
+        </div>
+        <div>
+          <label for="sDate" data-i18n="exam_date"></label>
+          <input id="sDate" type="date" required>
+        </div>
+        <div>
+          <label for="sDiff" data-i18n="difficulty"></label>
+          <select id="sDiff" style="width:100%;padding:10px">
+            <option value="1" data-i18n="easy"></option>
+            <option value="2" data-i18n="medium" selected></option>
+            <option value="3" data-i18n="hard"></option>
+          </select>
+        </div>
+        <button type="submit" class="btn" data-i18n="add"></button>
+      </form>
+
+      <div id="limitNotice" class="notice hidden"></div>
+
+      <div class="subject-list" id="subjectList"></div>
+
+      <div class="row">
+        <div>
+          <label for="hours" data-i18n="hours_label"></label>
+          <input id="hours" type="number" min="0.5" max="16" step="0.5" value="3">
+        </div>
+        <button type="button" id="genBtn" class="btn" data-i18n="generate"></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" class="hidden">
+    <h2 data-i18n="schedule_title"></h2>
+    <div id="scheduleBox"></div>
+    <div id="freeNote" class="notice hidden"></div>
+    <div class="actions">
+      <button type="button" id="printBtn" class="btn secondary" data-i18n="print_btn"></button>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <h2 data-i18n="pricing_title"></h2>
+    <div class="toggle">
+      <button type="button" id="tMonthly" class="active" data-i18n="monthly"></button>
+      <button type="button" id="tYearly"><span data-i18n="yearly"></span><span class="save" id="saveBadge"></span></button>
+    </div>
+    <div class="grid pricing">
+      <div class="card plan">
+        <h3 data-i18n="plan_free"></h3>
+        <div class="price">$0</div>
+        <ul>
+          <li data-i18n="free1"></li>
+          <li data-i18n="free2"></li>
+          <li data-i18n="free3"></li>
+        </ul>
+        <a href="#app" class="btn secondary" data-i18n="choose_free"></a>
+      </div>
+      <div class="card plan pro">
+        <h3 data-i18n="plan_pro"></h3>
+        <div class="price"><span id="proPrice"></span> <small id="proPeriod"></small></div>
+        <ul>
+          <li data-i18n="pro1"></li>
+          <li data-i18n="pro2"></li>
+          <li data-i18n="pro3"></li>
+          <li data-i18n="pro4"></li>
+          <li data-i18n="pro5"></li>
+          <li data-i18n="pro6"></li>
+        </ul>
+        <button type="button" class="btn" id="proBtn" data-i18n="choose_pro"></button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">© <span id="year"></span> Zaker — <span data-i18n="footer"></span></div>
+</footer>
+
+<script>
+/* ============ الإعدادات (تعدّلها بسهولة) ============ */
+const FREE_LIMIT = 3;          // عدد المواد في النسخة المجانية
+const FREE_DAYS  = 7;          // عدد الأيام المعروضة في النسخة المجانية
+const PRICE_MONTHLY = 3;       // السعر الشهري بالدولار
+const PRICE_YEARLY  = 24;      // السعر السنوي بالدولار
+let isPremium = false;         // لاحقاً بيرتبط بنظام الدفع
+
+/* ============ الترجمات ============ */
+const T = {
+  ar:{
+    nav_app:"الجدول", nav_pricing:"الأسعار",
+    hero_title:"جدول مذاكرتك جاهز بدقيقة واحدة",
+    hero_sub:"أدخل موادك وتواريخ امتحاناتك، وذاكر بيوزّع لك وقت المذاكرة يومياً حسب صعوبة كل مادة وقرب الامتحان.",
+    hero_cta:"ابدأ مجاناً",
+    app_title:"أنشئ جدولك",
+    subj_name:"اسم المادة", exam_date:"تاريخ الامتحان", difficulty:"الصعوبة",
+    easy:"سهلة", medium:"متوسطة", hard:"صعبة", add:"إضافة",
+    hours_label:"كم ساعة تذاكر باليوم؟", generate:"أنشئ الجدول",
+    limit_msg:"وصلت للحد المجاني (3 مواد). اشترك لإضافة مواد غير محدودة.",
+    no_subjects:"ما أضفت أي مادة بعد.", remove:"حذف",
+    schedule_title:"جدولك",
+    exam_day:"يوم الامتحان", no_upcoming:"أضف مادة بتاريخ امتحان قادم أولاً.",
+    print_btn:"تحميل PDF", locked:"تحميل PDF ميزة للمشتركين.",
+    free_note:"النسخة المجانية بتعرض أول 7 أيام فقط. اشترك لعرض الجدول كامل حتى آخر امتحان.",
+    h:"س", days:"أيام", day_left:"متبقي",
+    pricing_title:"الأسعار", monthly:"شهري", yearly:"سنوي", save:"وفّر 33%",
+    per_month:"/ شهر", per_year:"/ سنة",
+    plan_free:"مجاني", plan_pro:"ذاكر بلس",
+    free1:"3 مواد", free2:"جدول أسبوع كامل (7 أيام)", free3:"محفوظ على جهازك",
+    pro1:"مواد غير محدودة", pro2:"الجدول كامل حتى آخر امتحان", pro3:"تحميل الجدول PDF",
+    pro4:"تذكيرات يومية", pro5:"إحصائيات تقدّمك", pro6:"بدون إعلانات",
+    choose_free:"ابدأ مجاناً", choose_pro:"اشترك الآن", coming_soon:"الاشتراك قريباً، ترقّب!",
+    footer:"صُنع للطلاب بكل حب"
+  },
+  en:{
+    nav_app:"Planner", nav_pricing:"Pricing",
+    hero_title:"Your study schedule, ready in one minute",
+    hero_sub:"Enter your subjects and exam dates, and Zaker spreads your study time every day based on difficulty and how close each exam is.",
+    hero_cta:"Start for free",
+    app_title:"Create your schedule",
+    subj_name:"Subject name", exam_date:"Exam date", difficulty:"Difficulty",
+    easy:"Easy", medium:"Medium", hard:"Hard", add:"Add",
+    hours_label:"Hours you can study per day", generate:"Generate schedule",
+    limit_msg:"You reached the free limit (3 subjects). Subscribe to add unlimited subjects.",
+    no_subjects:"No subjects added yet.", remove:"Delete",
+    schedule_title:"Your schedule",
+    exam_day:"Exam day", no_upcoming:"Add a subject with an upcoming exam date first.",
+    print_btn:"Download PDF", locked:"PDF download is a subscriber feature.",
+    free_note:"The free plan shows the first 7 days only. Subscribe to see the full schedule until your last exam.",
+    h:"h", days:"days", day_left:"left",
+    pricing_title:"Pricing", monthly:"Monthly", yearly:"Yearly", save:"Save 33%",
+    per_month:"/ month", per_year:"/ year",
+    plan_free:"Free", plan_pro:"Zaker Plus",
+    free1:"3 subjects", free2:"Full week schedule (7 days)", free3:"Saved on your device",
+    pro1:"Unlimited subjects", pro2:"Full schedule until your last exam", pro3:"Download schedule as PDF",
+    pro4:"Daily reminders", pro5:"Progress stats", pro6:"No ads",
+    choose_free:"Start for free", choose_pro:"Subscribe now", coming_soon:"Subscriptions are coming soon!",
+    footer:"Made with love for students"
+  },
+  tr:{
+    nav_app:"Planlayıcı", nav_pricing:"Fiyatlar",
+    hero_title:"Çalışma programın bir dakikada hazır",
+    hero_sub:"Derslerini ve sınav tarihlerini gir, Zaker her gün çalışma süreni zorluğa ve sınava kalan zamana göre dağıtsın.",
+    hero_cta:"Ücretsiz başla",
+    app_title:"Programını oluştur",
+    subj_name:"Ders adı", exam_date:"Sınav tarihi", difficulty:"Zorluk",
+    easy:"Kolay", medium:"Orta", hard:"Zor", add:"Ekle",
+    hours_label:"Günde kaç saat çalışabilirsin?", generate:"Programı oluştur",
+    limit_msg:"Ücretsiz sınıra ulaştın (3 ders). Sınırsız ders için abone ol.",
+    no_subjects:"Henüz ders eklemedin.", remove:"Sil",
+    schedule_title:"Programın",
+    exam_day:"Sınav günü", no_upcoming:"Önce yaklaşan bir sınav tarihi olan bir ders ekle.",
+    print_btn:"PDF indir", locked:"PDF indirme abonelere özel bir özelliktir.",
+    free_note:"Ücretsiz plan yalnızca ilk 7 günü gösterir. Son sınava kadar tüm programı görmek için abone ol.",
+    h:"sa", days:"gün", day_left:"kaldı",
+    pricing_title:"Fiyatlar", monthly:"Aylık", yearly:"Yıllık", save:"%33 tasarruf",
+    per_month:"/ ay", per_year:"/ yıl",
+    plan_free:"Ücretsiz", plan_pro:"Zaker Plus",
+    free1:"3 ders", free2:"Tam hafta programı (7 gün)", free3:"Cihazında saklanır",
+    pro1:"Sınırsız ders", pro2:"Son sınava kadar tüm program", pro3:"Programı PDF olarak indir",
+    pro4:"Günlük hatırlatmalar", pro5:"İlerleme istatistikleri", pro6:"Reklamsız",
+    choose_free:"Ücretsiz başla", choose_pro:"Şimdi abone ol", coming_soon:"Abonelik yakında geliyor!",
+    footer:"Öğrenciler için sevgiyle yapıldı"
+  },
+  fr:{
+    nav_app:"Planificateur", nav_pricing:"Tarifs",
+    hero_title:"Ton planning de révision prêt en une minute",
+    hero_sub:"Entre tes matières et tes dates d'examen, et Zaker répartit ton temps de travail chaque jour selon la difficulté et la proximité de l'examen.",
+    hero_cta:"Commencer gratuitement",
+    app_title:"Crée ton planning",
+    subj_name:"Nom de la matière", exam_date:"Date de l'examen", difficulty:"Difficulté",
+    easy:"Facile", medium:"Moyenne", hard:"Difficile", add:"Ajouter",
+    hours_label:"Heures de travail par jour", generate:"Générer le planning",
+    limit_msg:"Tu as atteint la limite gratuite (3 matières). Abonne-toi pour en ajouter sans limite.",
+    no_subjects:"Aucune matière ajoutée pour l'instant.", remove:"Supprimer",
+    schedule_title:"Ton planning",
+    exam_day:"Jour de l'examen", no_upcoming:"Ajoute d'abord une matière avec une date d'examen à venir.",
+    print_btn:"Télécharger en PDF", locked:"Le téléchargement PDF est réservé aux abonnés.",
+    free_note:"Le plan gratuit affiche seulement les 7 premiers jours. Abonne-toi pour voir tout le planning jusqu'au dernier examen.",
+    h:"h", days:"jours", day_left:"restants",
+    pricing_title:"Tarifs", monthly:"Mensuel", yearly:"Annuel", save:"-33 %",
+    per_month:"/ mois", per_year:"/ an",
+    plan_free:"Gratuit", plan_pro:"Zaker Plus",
+    free1:"3 matières", free2:"Planning d'une semaine (7 jours)", free3:"Enregistré sur ton appareil",
+    pro1:"Matières illimitées", pro2:"Planning complet jusqu'au dernier examen", pro3:"Planning en PDF",
+    pro4:"Rappels quotidiens", pro5:"Statistiques de progression", pro6:"Sans publicités",
+    choose_free:"Commencer gratuitement", choose_pro:"S'abonner", coming_soon:"Les abonnements arrivent bientôt !",
+    footer:"Fait avec amour pour les étudiants"
+  }
+};
+
+/* ============ حفظ البيانات ============ */
+function load(key, fallback){ try{ const v=localStorage.getItem(key); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
+function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+
+let lang = load("zaker_lang", null);
+if(!lang || !T[lang]){
+  const n=(navigator.language||"en").slice(0,2);
+  lang = T[n] ? n : "en";
+}
+let subjects = load("zaker_subjects", []);
+let billing = "monthly";
+let hasSchedule = false;
+
+const $ = id => document.getElementById(id);
+const t = k => T[lang][k];
+
+/* ============ اللغة ============ */
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==="ar" ? "rtl" : "ltr";
+  $("langSelect").value = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  $("sName").placeholder = lang==="ar" ? "مثلاً: فيزياء" : lang==="tr" ? "Örn: Fizik" : lang==="fr" ? "Ex : Physique" : "e.g. Physics";
+  $("saveBadge").textContent = t("save");
+  renderPrice(); renderSubjects();
+  if(hasSchedule) buildSchedule();
+  save("zaker_lang", lang);
+}
+
+function renderPrice(){
+  const yearly = billing==="yearly";
+  $("proPrice").textContent = "$" + (yearly ? PRICE_YEARLY : PRICE_MONTHLY);
+  $("proPeriod").textContent = yearly ? t("per_year") : t("per_month");
+  $("tMonthly").classList.toggle("active", !yearly);
+  $("tYearly").classList.toggle("active", yearly);
+}
+
+/* ============ المواد ============ */
+function esc(s){ return s.replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function fmtDate(d, opts){ return d.toLocaleDateString(lang, opts || {day:"numeric", month:"short", year:"numeric"}); }
+function parseDate(s){ return new Date(s+"T00:00:00"); }
+function startOfToday(){ const d=new Date(); d.setHours(0,0,0,0); return d; }
+
+function renderSubjects(){
+  const box = $("subjectList");
+  if(!subjects.length){ box.innerHTML = '<p class="muted">'+esc(t("no_subjects"))+'</p>'; }
+  else{
+    box.innerHTML = subjects.map((s,i)=>{
+      const dl = ["","easy","medium","hard"][s.diff];
+      return '<div class="subject-item"><div><strong>'+esc(s.name)+'</strong> '
+        +'<span class="muted">— '+fmtDate(parseDate(s.date))+'</span></div>'
+        +'<div><span class="badge d'+s.diff+'">'+esc(t(dl))+'</span> '
+        +'<button type="button" class="btn danger" data-del="'+i+'">'+esc(t("remove"))+'</button></div></div>';
+    }).join("");
+  }
+  const reached = !isPremium && subjects.length >= FREE_LIMIT;
+  const n = $("limitNotice");
+  n.textContent = t("limit_msg");
+  n.classList.toggle("hidden", !reached);
+}
+
+$("subjectForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  if(!isPremium && subjects.length >= FREE_LIMIT){ renderSubjects(); return; }
+  const name = $("sName").value.trim();
+  const date = $("sDate").value;
+  if(!name || !date) return;
+  subjects.push({name, date, diff: parseInt($("sDiff").value,10)});
+  save("zaker_subjects", subjects);
+  $("sName").value = "";
+  renderSubjects();
+});
+
+$("subjectList").addEventListener("click", e=>{
+  const i = e.target.dataset.del;
+  if(i === undefined) return;
+  subjects.splice(parseInt(i,10),1);
+  save("zaker_subjects", subjects);
+  renderSubjects();
+  if(hasSchedule) buildSchedule();
+});
+
+/* ============ توليد الجدول ============ */
+function buildSchedule(){
+  const hours = parseFloat($("hours").value) || 3;
+  const today = startOfToday();
+  const items = subjects.map(s=>({...s, d: parseDate(s.date)})).filter(s=>s.d >= today);
+  const box = $("scheduleBox");
+  $("result").classList.remove("hidden");
+  hasSchedule = true;
+
+  if(!items.length){
+    box.innerHTML = '<div class="card"><p class="muted">'+esc(t("no_upcoming"))+'</p></div>';
+    $("freeNote").classList.add("hidden");
+    return;
+  }
+
+  const last = new Date(Math.max(...items.map(s=>s.d.getTime())));
+  const DAY = 86400000;
+  let html = "", shown = 0, truncated = false;
+
+  for(let d = new Date(today); d <= last; d = new Date(d.getTime()+DAY)){
+    if(!isPremium && shown >= FREE_DAYS){ truncated = true; break; }
+    const exams = items.filter(s=>s.d.getTime() === d.getTime());
+    const active = items.filter(s=>s.d > d);
+    if(!exams.length && !active.length) continue;
+
+    // الوزن = الصعوبة × (1 + 3 / الأيام المتبقية)  → كل ما قرب الامتحان وزاد الصعوبة زاد الوقت
+    const weights = active.map(s=>{
+      const left = Math.round((s.d - d)/DAY);
+      return {s, left, w: s.diff * (1 + 3/left)};
+    });
+    const total = weights.reduce((a,b)=>a+b.w, 0);
+    let slots = weights.map(x=>({s:x.s, left:x.left, h: Math.round((hours * x.w / total) * 2) / 2}));
+    slots = slots.filter(x=>x.h > 0);
+    if(!slots.length && weights.length){
+      const top = weights.sort((a,b)=>b.w-a.w)[0];
+      slots = [{s:top.s, left:top.left, h:0.5}];
+    }
+    slots.sort((a,b)=>b.h-a.h);
+
+    html += '<div class="card day'+(exams.length?' exam-day':'')+'"><h3>'
+      + esc(fmtDate(d,{weekday:"long", day:"numeric", month:"short"})) + '</h3>';
+    exams.forEach(x=>{
+      html += '<div class="chip exam"><span>'+esc(x.name)+'</span><span>'+esc(t("exam_day"))+'</span></div>';
+    });
+    slots.forEach(x=>{
+      html += '<div class="chip"><span>'+esc(x.s.name)+' <span class="muted">('+x.left+' '+esc(t("days"))+')</span></span>'
+        + '<strong>'+x.h+' '+esc(t("h"))+'</strong></div>';
+    });
+    html += '</div>';
+    shown++;
+  }
+
+  box.innerHTML = html;
+  const note = $("freeNote");
+  note.textContent = t("free_note");
+  note.classList.toggle("hidden", !truncated);
+  $("result").scrollIntoView({behavior:"smooth"});
+}
+
+$("genBtn").addEventListener("click", buildSchedule);
+
+$("printBtn").addEventListener("click", ()=>{
+  if(!isPremium){ alert(t("locked")); return; }
+  window.print();
+});
+
+/* ============ الأسعار ============ */
+$("tMonthly").addEventListener("click", ()=>{ billing="monthly"; renderPrice(); });
+$("tYearly").addEventListener("click", ()=>{ billing="yearly"; renderPrice(); });
+$("proBtn").addEventListener("click", ()=>{ alert(t("coming_soon")); });
+
+$("langSelect").addEventListener("change", e=>{ lang = e.target.value; applyLang(); });
+
+$("year").textContent = new Date().getFullYear();
+applyLang();
+</script>
+</body>
+</html>
